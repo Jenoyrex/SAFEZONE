@@ -17,7 +17,9 @@ export async function POST(req: NextRequest) {
     const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
     const imageMimeType = image ? s(b.imageMimeType) || image.slice(5, image.indexOf(';')) : undefined;
     const imageSizeBytes = image && Number.isFinite(b.imageSizeBytes) && b.imageSizeBytes >= 0 && b.imageSizeBytes <= 1024 * 1024 ? b.imageSizeBytes as number : undefined;
-    if (image && (!validTypes.includes(imageMimeType ?? '') || (b.imageMimeType && !validTypes.includes(b.imageMimeType)))) return NextResponse.json({ error: 'Invalid image type.' }, { status: 400 });
+    const encodedMimeType = image?.slice(5, image.indexOf(';'));
+    if (image && (!validTypes.includes(imageMimeType ?? '') || imageMimeType !== encodedMimeType || (b.imageMimeType && !validTypes.includes(b.imageMimeType)))) return NextResponse.json({ error: 'Invalid image type.' }, { status: 400 });
+    if (image && b.imageSizeBytes !== undefined && imageSizeBytes === undefined) return NextResponse.json({ error: 'Invalid image size.' }, { status: 400 });
 
     let locationCoordinates: ReportCoordinates | undefined;
     if (b.locationCoordinates !== undefined) {
@@ -32,7 +34,7 @@ export async function POST(req: NextRequest) {
     let media: ReportMediaReference | undefined;
     if (b.media !== undefined) {
       const value = b.media;
-      const urlIsSafe = typeof value?.url === 'string' && (value.url.startsWith('https://') || value.url.startsWith('/'));
+      const urlIsSafe = typeof value?.url === 'string' && (value.url.startsWith('https://') || (value.url.startsWith('/') && !value.url.startsWith('//')));
       if (!urlIsSafe || !validTypes.includes(value.mimeType) || !Number.isSafeInteger(value.sizeBytes) || value.sizeBytes < 1 || value.sizeBytes > 25 * 1024 * 1024 || typeof value.storageId !== 'string' || !value.storageId.trim()) {
         return NextResponse.json({ error: 'Invalid stored media reference.' }, { status: 400 });
       }

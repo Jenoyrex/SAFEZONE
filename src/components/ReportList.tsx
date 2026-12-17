@@ -26,7 +26,7 @@ export default function ReportList({ userId, compact = false }: { userId: string
           <div className="flex flex-wrap items-center gap-2"><h2>{r.title}</h2><Badge text={r.status} /><Badge text={r.severity} /></div>
           <p className="report-meta text-sm text-slate-600"><span>{r.id}</span><span>{r.category}</span><span>{r.location}</span><time dateTime={r.createdAt}>{new Date(r.createdAt).toLocaleDateString('en-IN')}</time></p>
           <ol className="history-list" aria-label="Status history">{r.history.map((h, index) => <li key={h.at + h.status}><span className="history-step" aria-hidden="true">{index + 1}</span><span className="history-entry"><strong>{h.status}</strong><time dateTime={h.at}>{new Date(h.at).toLocaleString('en-IN')}</time>{h.note && <small>{h.note}</small>}</span></li>)}</ol>
-          {r.image && <img src={r.image} alt={`Attachment for ${r.title}`} className="mt-2 max-h-40 rounded border" />}
+          {(r.image || r.media?.url) && <img src={r.media?.url ?? r.image} alt={`Attachment for ${r.title}`} className="mt-2 max-h-40 rounded border" />}
           {r.adminNote && <p className="mt-1 text-sm">Admin note: {r.adminNote}</p>}
         </motion.li>))}</ul>
     </div>

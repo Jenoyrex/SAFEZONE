@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, ImagePlus, RefreshCw, Trash2, X } from 'lucide-react';
 
 const MAX_IMAGE_BYTES = 1024 * 1024;
@@ -68,15 +68,28 @@ export default function ReportPhotoCapture({ onChange }: { onChange: (photo: Rep
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [captured, setCaptured] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
+  const bindVideo = useCallback((video: HTMLVideoElement | null) => {
+    videoRef.current = video;
+    if (!video || !stream) return;
+    video.srcObject = stream;
+    void video.play().catch(() => setError('Camera is ready, but the preview could not start. Close and reopen the camera.'));
+  }, [stream]);
+
   useEffect(() => {
+    setVideoReady(false);
     if (!stream || !videoRef.current) return;
     videoRef.current.srcObject = stream;
     void videoRef.current.play().catch(() => setError('Camera is ready, but the preview could not start. Close and reopen the camera.'));
   }, [stream]);
+
+  useEffect(() => () => {
+    if (captured) URL.revokeObjectURL(captured);
+  }, [captured]);
 
   useEffect(() => () => {
     requestRef.current += 1;
@@ -108,6 +121,7 @@ export default function ReportPhotoCapture({ onChange }: { onChange: (photo: Rep
     const requestId = ++requestRef.current;
     setCameraOpen(true);
     setOpening(true);
+    setVideoReady(false);
     try {
       let nextStream: MediaStream;
       try {
@@ -130,7 +144,7 @@ export default function ReportPhotoCapture({ onChange }: { onChange: (photo: Rep
     }
   }
 
-  async function useFile(file: File) {
+  async function preparePhoto(file: File) {
     setError('');
     setNotice('');
     if (!ALLOWED_TYPES.includes(file.type)) {
@@ -181,11 +195,11 @@ export default function ReportPhotoCapture({ onChange }: { onChange: (photo: Rep
     }, 'image/jpeg', 0.86);
   }
 
-  async function useCapturedPhoto() {
+  async function acceptCapturedPhoto() {
     if (!captured) return;
     const response = await fetch(captured);
     const blob = await response.blob();
-    const accepted = await useFile(new File([blob], `safezone-${Date.now()}.jpg`, { type: 'image/jpeg' }));
+    const accepted = await preparePhoto(new File([blob], `safezone-${Date.now()}.jpg`, { type: 'image/jpeg' }));
     if (accepted) closeCamera();
   }
 
@@ -199,12 +213,13 @@ export default function ReportPhotoCapture({ onChange }: { onChange: (photo: Rep
   return <section className="report-media" aria-label="Report photo">
     <div className="report-media-heading"><div><h3>Attach a photo</h3><p>Optional · JPG, PNG or WebP · up to 10 MB before compression</p></div>{photo && <span className="media-ready">PHOTO READY</span>}</div>
     {photo ? <div className="media-selected"><img src={photo.dataUrl} alt="Selected hazard photo preview" /><div className="media-selected-copy"><strong>{photo.fileName}</strong><span>{(photo.sizeBytes / 1024).toFixed(0)} KB · {photo.mimeType}</span><div className="media-actions"><button type="button" className="btn2" onClick={() => void openCamera()}><Camera size={15} /> Replace with camera</button><button type="button" className="btn2" onClick={() => inputRef.current?.click()}><ImagePlus size={15} /> Choose another</button><button type="button" className="btn2 media-remove" onClick={removePhoto}><Trash2 size={15} /> Remove</button></div></div></div> : <div className="media-actions"><button type="button" className="btn" onClick={() => void openCamera()} disabled={processing}><Camera size={16} /> Open Camera</button><button type="button" className="btn2" onClick={() => inputRef.current?.click()} disabled={processing}><ImagePlus size={16} /> Upload from Device / Gallery</button></div>}
-    <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Upload a photo from your device or gallery" onChange={(event) => { const file = event.target.files?.[0]; if (file) void useFile(file); event.target.value = ''; }} />
+    <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Upload a photo from your device or gallery" onChange={(event) => { const file = event.target.files?.[0]; if (file) void preparePhoto(file); event.target.value = ''; }} />
     {(cameraOpen || opening) && <div className="camera-capture" aria-label="Camera capture interface">
-      <div className="camera-capture-top"><div><strong>CAMERA PREVIEW</strong><span>{opening ? 'Requesting camera access…' : captured ? 'Captured image preview' : 'Camera is active only while this panel is open'}</span></div><button type="button" className="icon-button camera-close" onClick={closeCamera} aria-label="Close camera"><X size={18} /></button></div>
+      <div className="camera-capture-top" aria-live="polite"><div><strong>CAMERA PREVIEW</strong><span>{opening ? 'Requesting camera access…' : captured ? 'Captured image preview' : 'Camera is active only while this panel is open'}</span></div><button type="button" className="icon-button camera-close" onClick={closeCamera} aria-label="Close camera"><X size={18} /></button></div>
       {opening && <div className="camera-loading" role="status">Waiting for camera permission and hardware…</div>}
-      {cameraOpen && !opening && <div className="camera-frame">{captured ? <img src={captured} alt="Captured photo preview" /> : <video ref={videoRef} autoPlay playsInline muted aria-label="Live camera preview" />}</div>}
-      {captured ? <div className="media-actions camera-actions"><button type="button" className="btn2" onClick={() => { setCaptured(null); setError(''); }}><RefreshCw size={15} /> Retake</button><button type="button" className="btn" onClick={() => void useCapturedPhoto()} disabled={processing}>{processing ? 'Preparing photo…' : 'Use Photo'} <Camera size={15} /></button></div> : cameraOpen && !opening && <button type="button" className="btn camera-capture-button" onClick={() => void captureFrame()}><Camera size={17} /> Capture</button>}
+      {cameraOpen && !opening && stream && <div className="camera-frame">{captured ? <img src={captured} alt="Captured photo preview" /> : <video ref={bindVideo} onLoadedMetadata={() => setVideoReady(true)} onCanPlay={() => setVideoReady(true)} autoPlay playsInline muted aria-label="Live camera preview" />}</div>}
+      {cameraOpen && !opening && stream && !captured && !videoReady && <p className="camera-loading" role="status">Starting live preview…</p>}
+      {captured ? <div className="media-actions camera-actions"><button type="button" className="btn2" onClick={() => { setCaptured(null); setError(''); }}><RefreshCw size={15} /> Retake</button><button type="button" className="btn" onClick={() => void acceptCapturedPhoto()} disabled={processing}>{processing ? 'Preparing photo…' : 'Use Photo'} <Camera size={15} /></button></div> : cameraOpen && !opening && stream && <button type="button" className="btn camera-capture-button" onClick={() => void captureFrame()} disabled={!videoReady}><Camera size={17} /> {videoReady ? 'Capture' : 'Waiting for camera'}</button>}
     </div>}
     {processing && <p role="status" className="media-status">Preparing photo for the report…</p>}
     {notice && <p role="status" className="media-success">{notice}</p>}

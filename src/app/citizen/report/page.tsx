@@ -1,17 +1,18 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check, Crosshair, MapPin, ShieldCheck, Trash2 } from 'lucide-react';
 import Shell from '@/components/Shell';
-import MapView from '@/components/MapView';
 import ReportPhotoCapture, { type ReportPhoto } from '@/components/ReportPhotoCapture';
 import { api } from '@/lib/client';
 import { CATEGORIES, SEVERITIES } from '@/lib/types';
 import type { ReportCoordinates } from '@/lib/types';
 
 const STEP_LABELS = ['Details', 'Location', 'Photo & review'];
+const MapView = dynamic(() => import('@/components/MapView'), { ssr: false, loading: () => <p className="p-4">Loading map…</p> });
 type LocationState = 'idle' | 'locating' | 'located' | 'error';
 
 export default function ReportForm() {
@@ -62,8 +63,8 @@ export default function ReportForm() {
       };
       setCoordinates(found);
       setLocationState('located');
-      setLocationMessage(found.accuracyMeters > 100
-        ? `Location detected with a wide accuracy range (±${Math.round(found.accuracyMeters)} m). You can adjust the pin or enter the place manually.`
+      setLocationMessage(position.coords.accuracy > 100
+        ? `Location detected with a wide accuracy range (±${Math.round(position.coords.accuracy)} m). You can adjust the pin or enter the place manually.`
         : 'Location detected. Check the pin and adjust it if needed.');
     }, (cause) => {
       setLocationState('error');
@@ -119,7 +120,7 @@ export default function ReportForm() {
             <div className="location-permission-card"><div><strong>Attach your current location</strong><p>Only requested when you press the button. If attached, coordinates, accuracy and capture time go with this report.</p></div><button type="button" className="btn" onClick={locate} disabled={locationState === 'locating'}><Crosshair size={16} />{locationState === 'locating' ? 'Finding you…' : coordinates ? 'Refresh My Location' : 'Use My Current Location'}</button></div>
             {locationState === 'locating' && <p className="location-status" role="status">Waiting for your device location…</p>}
             {locationMessage && <p className={`location-status ${locationState === 'error' ? 'location-error' : coordinates?.accuracyMeters && coordinates.accuracyMeters > 100 ? 'location-warning' : 'location-success'}`} role={locationState === 'error' ? 'alert' : 'status'}>{locationMessage}</p>}
-            {coordinates && <div className="location-map-card"><div className="location-map-heading"><div><strong>{coordinates.source === 'gps' ? 'Detected position' : 'Adjusted report pin'}</strong><span>{coordinates.latitude.toFixed(6)}, {coordinates.longitude.toFixed(6)}</span></div><button type="button" className="icon-button location-clear" onClick={() => { setCoordinates(null); setLocationState('idle'); setLocationMessage('Coordinates removed. Your manually entered place details will still be attached.'); }} aria-label="Remove GPS coordinates"><Trash2 size={16} /></button></div><MapView points={[]} me={null} locationMarker={[coordinates.latitude, coordinates.longitude]} onLocationChange={adjustCoordinates} /><p className="map-adjust-hint">Tap the map or drag the pin to fine-tune the report location.</p><p className="location-capture-meta">{coordinates.accuracyMeters === null ? 'Map adjusted manually · accuracy not measured' : `GPS accuracy ±${Math.round(coordinates.accuracyMeters)} m`} · captured {new Date(coordinates.capturedAt).toLocaleString()}</p></div>}
+            {coordinates && <div className="location-map-card"><div className="location-map-heading"><div><strong>{coordinates.source === 'gps' ? 'Detected position' : 'Adjusted report pin'}</strong><span>{coordinates.latitude.toFixed(6)}, {coordinates.longitude.toFixed(6)}</span></div><button type="button" className="icon-button location-clear" onClick={() => { setCoordinates(null); setLocationState('idle'); setLocationMessage('Coordinates removed. Your manually entered place details will still be attached.'); }} aria-label="Remove GPS coordinates"><Trash2 size={16} /></button></div><MapView points={[]} me={null} focus={[coordinates.latitude, coordinates.longitude]} locationMarker={[coordinates.latitude, coordinates.longitude]} onLocationChange={adjustCoordinates} /><p className="map-adjust-hint">Tap the map or drag the pin to fine-tune the report location.</p><p className="location-capture-meta">{coordinates.accuracyMeters === null ? 'Map adjusted manually · accuracy not measured' : `GPS accuracy ±${Math.round(coordinates.accuracyMeters)} m`} · captured {new Date(coordinates.capturedAt).toLocaleString()}</p></div>}
             {field('location', 'Place name or address')}{field('area', 'Area / locality')}<p className="manual-location-note">GPS is optional. Without it, only the place name and area you enter above are included.</p><label className="block text-sm" htmlFor="report-severity">Severity<select id="report-severity" className="inp mt-1" value={f.severity} onChange={set('severity')}>{SEVERITIES.map((severity) => <option key={severity}>{severity}</option>)}</select></label>
           </>}
           {step === 2 && <><div className="report-step-heading"><span className="step-art yellow"><MapPin size={19} /></span><div><h2>Review your report</h2><p>Check the details and add a photo if it helps explain the hazard.</p></div></div><div className="report-review"><span className="review-kicker">REPORT SUMMARY</span><strong>{f.title}</strong><p>{f.description}</p><div><span>{f.category}</span><span>{f.location} · {f.area}</span><span>Severity: {f.severity}</span>{coordinates && <span>Coordinates: {coordinates.latitude.toFixed(5)}, {coordinates.longitude.toFixed(5)}</span>}</div></div><ReportPhotoCapture onChange={setPhoto} /><p className="demo-storage-note">The demo retains the compressed photo in memory and loses it when the server restarts.</p></>}

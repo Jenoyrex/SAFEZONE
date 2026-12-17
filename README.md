@@ -2,7 +2,7 @@
 
 SafeZone is a civic safety demo for public-space hazard reporting and simulated IoT monitoring. Citizens can submit hazards, attach an optional photo, explore reports on a Leaflet/OpenStreetMap view, and track status. City authorities can review reports, manage sensor alerts, assign maintenance, edit sample locations, and view data-driven analytics.
 
-The interface opens in the experimental Comic Lab theme, an original abstract comic-inspired technology symposium direction. Use the Appearance control on the landing page, auth pages, or app navigation to switch to the preserved iOS Light redesign. See [DESIGN.md](DESIGN.md) for both systems. Sample locations are in Mysuru. Sensor readings and demo authentication are not production services.
+The interface uses Comic Lab as its single permanent visual theme, an original abstract comic-inspired technology symposium direction. See [DESIGN.md](DESIGN.md) for the design system. Sample locations are in Mysuru. Sensor readings and demo authentication are not production services.
 
 ## Requirements and setup
 
@@ -26,7 +26,13 @@ Citizen registration and profile edits are browser-local demonstration behavior.
 
 ## Appearance and animation
 
-The selected visual theme is stored locally in this browser. Comic Lab requests Barlow Condensed, Inter, Space Grotesk, and JetBrains Mono from Google Fonts with local fallbacks. The build environment blocks Google Fonts DNS, so the build-time `next/font/google` loader could not be used. Framer Motion handles restrained transitions, scroll reveals, and report form steps. Reduced-motion preferences are respected.
+Comic Lab requests Barlow Condensed, Inter, Space Grotesk, and JetBrains Mono from Google Fonts with local fallbacks. The build environment blocks Google Fonts DNS, so the build-time `next/font/google` loader could not be used. Framer Motion handles restrained transitions, scroll reveals, and report form steps. Reduced-motion preferences are respected.
+
+## Camera and location on reports
+
+The report form requests camera or location access only after the citizen selects the corresponding action. Photo upload remains available if camera access is unavailable or denied. GPS is optional; citizens can enter a place name and area manually, and can adjust a detected pin on the map.
+
+Browser camera and geolocation APIs require a secure context. `http://localhost:3000` is suitable for testing on the computer running the development server. For a physical Android or iOS phone, serve the development site through HTTPS and open that HTTPS address on the phone; a phone's `localhost` points to the phone itself. Camera hardware and permission behavior depend on the browser and device.
 
 ## Main routes
 
