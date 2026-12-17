@@ -1,0 +1,16 @@
+# MongoDB handoff
+Data lives in `src/lib/repository.ts` behind the `SafeZoneRepository` interface; `DemoSafeZoneRepository` is a temporary in-memory provider (resets on restart, not for production). Models are in `src/lib/types.ts` (User, PublicLocation, HazardReport, StatusHistoryEntry, SensorReading, HazardAlert).
+
+**Collections:** users, locations, hazardReports, sensorReadings, alerts. Suggested indexes: hazardReports {status, category, createdAt, location, userId}; sensorReadings {locationId, type, at}; alerts {status, locationId, type}.
+
+**To integrate:** implement `SafeZoneRepository` with MongoDB and change the last export in `repository.ts` to use it. UI and routes stay unchanged.
+
+**API:** GET /api/health · GET /api/locations · GET/POST /api/reports (POST body: title, category, description, location, area, severity, userId) · GET/PATCH /api/reports/[id] (PATCH: status, assignee, adminNote) · GET /api/alerts · PATCH /api/alerts/[id] ({status}) · GET/POST /api/sensors (POST {action:"tick"|"reset"}). Errors: `{error: string}`.
+
+**Security:** demo auth is localStorage only; API routes have no authorization. Add real auth/role checks before any public deployment.
+
+## Additions (v2)
+New repository methods to implement: `createLocation`, `listTasks`, `createTask`, `updateTask`, `deleteTask` (collection `maintenanceTasks`; index {status, dueDate, reportId}). `updateTask` must mirror status onto the linked report (see `sync()`). Analytics are computed in `src/lib/analytics.ts` from repository data — no DB change needed (or replace with aggregation pipelines).
+New routes: GET/POST `/api/maintenance` (title, location, dueDate, priority, status required), PATCH/DELETE `/api/maintenance/[id]`, GET `/api/analytics?from=&to=&category=`, POST `/api/locations` (name, area, type, optional lat/lng).
+**Images:** `HazardReport.image` is a base64 data URL kept in memory. Replace with object storage (store a URL) in `POST /api/reports`.
+**Registration/profile** use localStorage only; replace with real auth.
