@@ -1,14 +1,14 @@
-<table width="100%"><tr><td><img src="public/safezone-icon.svg" width="32" height="32" alt="SafeZone shield icon"> <strong>🔴 SMART CITY · IoT</strong></td><td align="right"><strong>🟡 PROJECT SHOWCASE</strong></td></tr></table>
+<table width="100%"><tr><td><img src="https://img.shields.io/badge/SMART_CITY_%C2%B7_IoT-E63946?style=flat-square" alt="SMART CITY · IoT"></td><td align="right"><sub><mark>PROJECT SHOWCASE</mark></sub></td></tr></table>
 
 # SAFEZONE
 
-<img src="docs/assets/safezone-tagline.svg" alt="See the Hazard. Report the Risk. Make Spaces Safer." width="100%">
+<strong><mark>See the Hazard. Report the Risk. Make Spaces Safer.</mark></strong>
 
-<img src="docs/assets/comic_city_lightning_loop.gif" alt="SafeZone original animated comic city with lightning streaks, supplied as the project hero artwork." width="100%">
+<img src="docs/assets/Pulsing Lightning Over Neon City (0.75x).gif" alt="Animated neon city with pulsing lightning, supplied as the SafeZone README hero artwork." width="100%">
 
-<img src="docs/assets/comic-tech-badges.svg" alt="Comic-style technology badges: Next.js, IoT Monitoring, and Smart City." width="660">
+![Next.js 16.5.2](https://img.shields.io/badge/Next.js-16.5.2-101828?style=flat-square) ![React 19.2.3](https://img.shields.io/badge/React-19.2.3-101828?style=flat-square) ![TypeScript 5.9.3](https://img.shields.io/badge/TypeScript-5.9.3-101828?style=flat-square) ![Tailwind CSS 3.4.13](https://img.shields.io/badge/Tailwind_CSS-3.4.13-101828?style=flat-square)
 
-[![LIVE DEMO](https://img.shields.io/badge/LIVE_DEMO-Open_SafeZone-E63946?style=for-the-badge&logo=vercel&logoColor=white)](https://safezone-plum-mu.vercel.app/) [![GITHUB](https://img.shields.io/badge/GITHUB-Explore_the_code-1769E0?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Jenoyrex/SAFEZONE)
+[![LIVE DEMO](https://img.shields.io/badge/LIVE_DEMO-Open_SafeZone-E63946?style=for-the-badge)](https://safezone-plum-mu.vercel.app/) [![GITHUB](https://img.shields.io/badge/GITHUB-View_Repository-1769E0?style=for-the-badge)](https://github.com/Jenoyrex/SAFEZONE)
 
 **A safer public space starts with one report.**<br>
 Citizen reporting · GPS intelligence · Admin monitoring · Hazard resolution
@@ -115,7 +115,7 @@ The monitoring page polls the current readings and requests a simulation tick ev
 
 ## Screenshots
 
-There are no genuine application screenshots committed in this repository yet. The animated hero above is the custom GIF supplied for the project, **not** a screenshot. To add product captures later, place real desktop/mobile captures under `docs/assets/screenshots/` and embed them here with descriptive alt text. For example, capture the actual landing page, Citizen report flow, and Admin monitoring page after running the application; do not use mockups as product screenshots.
+There are no genuine application screenshots committed in this repository yet. The animated hero above is supplied project artwork, **not** a screenshot. To add product captures later, place real desktop/mobile captures under `docs/assets/screenshots/` and embed them here with descriptive alt text. For example, capture the actual landing page, Citizen report flow, and Admin monitoring page after running the application; do not use mockups as product screenshots.
 
 ## Technology stack
 
@@ -229,12 +229,8 @@ Installation does not make reports work offline. The demo repository is in memor
 safezone/
 ├── docs/
 │   └── assets/
-│       ├── comic_city_lightning_loop.gif # Supplied animated comic city hero
-│       ├── comic-tech-badges.svg         # Original comic-style tech badges
-│       ├── safezone-city-comic.jpg       # Earlier static artwork
-│       ├── safezone-hero.gif              # Earlier animated artwork, not the README hero
-│       ├── safezone-hero.svg              # Earlier vector artwork
-│       └── safezone-tagline.svg           # Comic yellow project tagline
+│       ├── Pulsing Lightning Over Neon City (0.75x).gif # Supplied README hero
+│       └── ...                                          # Other existing documentation art
 ├── public/
 │   ├── safezone-icon.svg
 │   ├── safezone-192.png
