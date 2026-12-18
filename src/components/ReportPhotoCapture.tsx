@@ -60,6 +60,7 @@ function cameraMessage(error: unknown) {
 
 export default function ReportPhotoCapture({ onChange }: { onChange: (photo: ReportPhoto | null) => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const deviceCameraRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const requestRef = useRef(0);
@@ -72,6 +73,7 @@ export default function ReportPhotoCapture({ onChange }: { onChange: (photo: Rep
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [deviceCameraFallback, setDeviceCameraFallback] = useState(false);
 
   const bindVideo = useCallback((video: HTMLVideoElement | null) => {
     videoRef.current = video;
@@ -112,10 +114,12 @@ export default function ReportPhotoCapture({ onChange }: { onChange: (photo: Rep
     setCaptured(null);
     if (!window.isSecureContext) {
       setError('Camera access requires a secure connection. On a physical phone, open SafeZone over HTTPS; localhost is permitted for local testing.');
+      setDeviceCameraFallback(true);
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia) {
       setError('This browser does not support direct camera access. Upload a photo from your device instead.');
+      setDeviceCameraFallback(true);
       return;
     }
     const requestId = ++requestRef.current;
@@ -137,8 +141,9 @@ export default function ReportPhotoCapture({ onChange }: { onChange: (photo: Rep
       }
       streamRef.current = nextStream;
       setStream(nextStream);
+      setDeviceCameraFallback(false);
     } catch (cause) {
-      if (requestId === requestRef.current) setError(cameraMessage(cause));
+      if (requestId === requestRef.current) { setError(cameraMessage(cause)); setDeviceCameraFallback(true); }
     } finally {
       if (requestId === requestRef.current) setOpening(false);
     }
@@ -210,10 +215,15 @@ export default function ReportPhotoCapture({ onChange }: { onChange: (photo: Rep
     if (inputRef.current) inputRef.current.value = '';
   }
 
+  function choosePhoto(file: File | undefined) {
+    if (file) void preparePhoto(file);
+  }
+
   return <section className="report-media" aria-label="Report photo">
-    <div className="report-media-heading"><div><h3>Attach a photo</h3><p>Optional · JPG, PNG or WebP · up to 10 MB before compression</p></div>{photo && <span className="media-ready">PHOTO READY</span>}</div>
+    <div className="report-media-heading"><div><h3>Attach a photo</h3><p>Optional · JPG, PNG or WebP · up to 10 MB before compression</p><p>Camera permission is requested only after you tap Open Camera.</p></div>{photo && <span className="media-ready">PHOTO READY</span>}</div>
     {photo ? <div className="media-selected"><img src={photo.dataUrl} alt="Selected hazard photo preview" /><div className="media-selected-copy"><strong>{photo.fileName}</strong><span>{(photo.sizeBytes / 1024).toFixed(0)} KB · {photo.mimeType}</span><div className="media-actions"><button type="button" className="btn2" onClick={() => void openCamera()}><Camera size={15} /> Replace with camera</button><button type="button" className="btn2" onClick={() => inputRef.current?.click()}><ImagePlus size={15} /> Choose another</button><button type="button" className="btn2 media-remove" onClick={removePhoto}><Trash2 size={15} /> Remove</button></div></div></div> : <div className="media-actions"><button type="button" className="btn" onClick={() => void openCamera()} disabled={processing}><Camera size={16} /> Open Camera</button><button type="button" className="btn2" onClick={() => inputRef.current?.click()} disabled={processing}><ImagePlus size={16} /> Upload from Device / Gallery</button></div>}
-    <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Upload a photo from your device or gallery" onChange={(event) => { const file = event.target.files?.[0]; if (file) void preparePhoto(file); event.target.value = ''; }} />
+    <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label="Upload a photo from your device or gallery" onChange={(event) => { choosePhoto(event.target.files?.[0]); event.target.value = ''; }} />
+    <input ref={deviceCameraRef} type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Take a photo with the device camera" onChange={(event) => { choosePhoto(event.target.files?.[0]); event.target.value = ''; }} />
     {(cameraOpen || opening) && <div className="camera-capture" aria-label="Camera capture interface">
       <div className="camera-capture-top" aria-live="polite"><div><strong>CAMERA PREVIEW</strong><span>{opening ? 'Requesting camera access…' : captured ? 'Captured image preview' : 'Camera is active only while this panel is open'}</span></div><button type="button" className="icon-button camera-close" onClick={closeCamera} aria-label="Close camera"><X size={18} /></button></div>
       {opening && <div className="camera-loading" role="status">Waiting for camera permission and hardware…</div>}
@@ -223,7 +233,7 @@ export default function ReportPhotoCapture({ onChange }: { onChange: (photo: Rep
     </div>}
     {processing && <p role="status" className="media-status">Preparing photo for the report…</p>}
     {notice && <p role="status" className="media-success">{notice}</p>}
-    {error && <p role="alert" className="media-error">{error}</p>}
-    <p className="media-privacy-note">Your photo is attached to this report. The demo keeps it in server memory; production media should use object storage.</p>
+    {error && <div className="media-error" role="alert"><p>{error}</p>{deviceCameraFallback && <button type="button" className="btn2" onClick={() => deviceCameraRef.current?.click()}><Camera size={15} /> Use device camera</button>}</div>}
+    <p className="media-privacy-note">{photo ? 'This photo will be attached to your report. ' : 'A photo is optional. '}The demo keeps it in server memory; production media should use object storage.</p>
   </section>;
 }

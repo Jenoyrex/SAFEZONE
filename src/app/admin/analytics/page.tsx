@@ -25,7 +25,7 @@ export default function Analytics() {
   }
   if (err) return <Shell role="admin">{() => <p role="alert" className="text-red-700">Could not load analytics: {err}</p>}</Shell>;
   return <Shell role="admin">{() => (<div><h1 className="mb-3 text-2xl font-bold">Analytics</h1>
-    <div className="mb-3 flex flex-wrap items-end gap-2"><label className="text-sm">From<input type="date" className="inp" value={from} onChange={(e) => setFrom(e.target.value)} /></label><label className="text-sm">To<input type="date" className="inp" value={to} onChange={(e) => setTo(e.target.value)} /></label>
+    <div className="mb-3 flex flex-wrap items-end gap-2" data-tour="analytics-controls"><label className="text-sm">From<input type="date" className="inp" value={from} onChange={(e) => setFrom(e.target.value)} /></label><label className="text-sm">To<input type="date" className="inp" value={to} onChange={(e) => setTo(e.target.value)} /></label>
       <label className="text-sm">Category<select className="inp" value={cat} onChange={(e) => setCat(e.target.value)}><option value="">All</option>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label><button className="btn" onClick={csv}>Export CSV</button></div>
     {!a ? <p>Loading…</p> : <>
       <p className="mb-3 text-sm">{a.totals.reports} reports · {a.totals.pending} pending · {a.totals.inProgress} in progress · {a.totals.resolved} resolved · {a.totals.unresolved} unresolved · {a.totals.alerts} sensor alerts · average resolution {a.avgResolutionDays} days</p>

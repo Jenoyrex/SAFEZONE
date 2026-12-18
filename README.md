@@ -34,6 +34,20 @@ The report form requests camera or location access only after the citizen select
 
 Browser camera and geolocation APIs require a secure context. `http://localhost:3000` is suitable for testing on the computer running the development server. For a physical Android or iOS phone, serve the development site through HTTPS and open that HTTPS address on the phone; a phone's `localhost` points to the phone itself. Camera hardware and permission behavior depend on the browser and device.
 
+## Mobile PWA
+
+SafeZone includes `src/app/manifest.webmanifest`, Comic Lab vector and 192/512 PNG application icons, standalone display metadata, and Apple mobile web app metadata. On Android, use the in-app **Install SafeZone** prompt when offered; otherwise open Chrome’s menu and choose **Install app** or **Add to Home screen**. On iPhone, open the site in Safari, tap **Share**, then **Add to Home Screen**. The app retains the Comic Lab visual system when launched from its icon.
+
+No service worker or offline report queue is enabled. Private portal pages and personal report/API data are not cached by this app. Installation requires a secure HTTPS origin, except for local development on the same computer using `localhost`.
+
+## First-time tours
+
+Citizen and Admin accounts receive separate guided tours the first time they enter their portal. Progress and completion are stored in browser local storage keyed by account identifier and role; registration, login and authentication remain demo-only and browser-local. A **Help · Take a Tour** action in the portal navigation replays the relevant tour. Tour state does not store passwords or tokens. It can be reset for manual testing by clearing the browser's `safezone-onboarding-v1:*` local-storage key and `safezone-tour-active:*` session-storage key.
+
+## Mobile and PWA checks
+
+Use Chrome device emulation or browser responsive mode at 360, 375, 390 and 430 CSS pixels, then tablet and desktop widths. Check the bottom Citizen navigation, Admin menu, report wizard, map pin controls, dialogs and analytics charts. Test camera and location only after pressing their respective buttons. Android installation uses Chrome's install menu/prompt; iOS installation uses Safari Share → Add to Home Screen. Physical-device camera and location tests need an HTTPS URL and explicit browser permission. This demo has no offline submission or synchronization. Current implementation verification: `npm run lint` and `npm run build`; interactive phone, camera and GPS scenarios still require browser/device testing.
+
 ## Main routes
 
 - Public: `/`, `/login`, `/register`

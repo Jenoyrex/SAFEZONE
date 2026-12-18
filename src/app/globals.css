@@ -382,6 +382,7 @@ h2, h3 { font-family: var(--font-heading); }
 .media-selected-copy > strong { overflow-wrap: anywhere; color: var(--foreground); font-size: .82rem; }
 .media-selected-copy > span { color: var(--foreground-secondary); font-family: var(--font-mono); font-size: .66rem; }
 .media-remove { color: var(--danger); }
+.media-error > p { margin: 0 0 7px; }
 .camera-capture { display: grid; gap: 10px; padding: 10px; border: 2px solid var(--foreground); border-radius: 2px 12px 2px 2px; background: var(--surface-secondary); }
 .camera-capture-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .camera-capture-top strong, .camera-capture-top span { display: block; }
@@ -404,4 +405,73 @@ h2, h3 { font-family: var(--font-heading); }
   .media-selected > img { max-height: 230px; }
   .camera-frame { min-height: 160px; }
   .camera-frame video, .camera-frame img { max-height: 55vh; }
+}
+
+/* Mobile-first navigation, guided help, and install affordance */
+html, body { max-width: 100%; overflow-x: clip; }
+button, .btn, .btn2, .icon-button { touch-action: manipulation; }
+.help-button { display: flex; align-items: center; gap: 8px; }
+.mobile-bottom-nav { display: none; }
+.install-option { position: fixed; z-index: 45; right: 18px; bottom: max(18px, env(safe-area-inset-bottom)); display: inline-flex; min-height: 42px; align-items: center; gap: 8px; padding: 0 13px; border: 1.5px solid var(--foreground); border-radius: 2px 12px 2px 2px; background: var(--warning-soft); color: var(--foreground); box-shadow: 3px 3px 0 var(--foreground); font-size: .78rem; font-weight: 700; cursor: pointer; }
+.install-backdrop { position: fixed; z-index: 120; inset: 0; display: grid; place-items: center; padding: 20px; background: rgb(16 24 40 / 62%); }
+.install-dialog { width: min(100%, 410px); padding: 22px; border: 2px solid var(--foreground); border-radius: 2px 16px 2px 2px; background: var(--surface); box-shadow: 7px 7px 0 var(--teal); }
+.install-dialog h2 { margin-bottom: 10px; font-family: var(--font-heading); font-size: 1.3rem; }
+.install-dialog p:not(.eyebrow) { color: var(--foreground-secondary); }
+.install-dialog svg { display: inline; vertical-align: -3px; }
+.install-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 9px; }
+.tour-layer { position: fixed; z-index: 100; inset: 0; pointer-events: none; }
+.tour-backdrop { position: fixed; z-index: 100; inset: 0; background: rgb(10 17 28 / 68%); pointer-events: auto; }
+.tour-backdrop.is-transparent { background: transparent; }
+.tour-spotlight { position: fixed; z-index: 101; border: 3px solid var(--warning-soft); border-radius: 5px; box-shadow: 0 0 0 9999px rgb(10 17 28 / 68%), 0 0 0 6px rgb(255 212 71 / 24%); pointer-events: none; transition: top 180ms ease, left 180ms ease, width 180ms ease, height 180ms ease; }
+.tour-card { position: fixed; z-index: 102; right: max(22px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); width: min(390px, calc(100vw - 32px)); padding: 18px; border: 2px solid var(--foreground); border-radius: 2px 16px 2px 2px; background: var(--surface); box-shadow: 7px 7px 0 var(--teal); pointer-events: auto; animation: tour-arrive 180ms ease both; }
+.tour-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tour-card-top .eyebrow { margin: 0; font-size: .62rem; }
+.tour-skip { display: inline-flex; min-height: 36px; align-items: center; gap: 4px; padding: 0 6px; border: 0; background: transparent; color: var(--foreground-secondary); font-size: .72rem; cursor: pointer; }
+.tour-step-count { margin: 12px 0 3px; color: var(--foreground-tertiary); font-family: var(--font-mono); font-size: .68rem; }
+.tour-card h2 { font-family: var(--font-heading); font-size: 1.23rem; }
+.tour-card > p { margin: 6px 0 15px; color: var(--foreground-secondary); font-size: .86rem; line-height: 1.5; }
+.tour-actions { display: flex; justify-content: space-between; align-items: center; gap: 9px; }
+.tour-actions .btn, .tour-actions .btn2 { min-height: 42px; }
+.mobile-bottom-nav a { -webkit-tap-highlight-color: transparent; }
+@keyframes tour-arrive { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 850px) {
+  .main-content { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .mobile-bottom-nav { position: fixed; z-index: 35; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 7px 6px max(7px, env(safe-area-inset-bottom)); border-top: 2px solid var(--foreground); background: rgb(255 255 255 / 97%); box-shadow: 0 -4px 16px rgb(16 24 40 / 8%); }
+  .mobile-bottom-nav a { display: grid; min-width: 0; min-height: 48px; align-content: center; justify-items: center; gap: 2px; border-radius: 4px; color: var(--foreground-secondary); font-size: .62rem; font-weight: 650; text-decoration: none; }
+  .mobile-bottom-nav a[aria-current="page"] { background: var(--warning-soft); color: var(--foreground); }
+  .mobile-bottom-nav a span { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
+  .tour-card { right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); left: 12px; width: auto; max-width: 500px; margin-inline: auto; }
+  .install-option { right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .tour-card ~ .install-option { display: none; }
+  .mobile-drawer { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .leaflet-container { touch-action: pan-x pan-y; }
+}
+@media (max-width: 580px) {
+  .main-content { padding-right: 13px; padding-left: 13px; }
+  .content-frame, .report-page { min-width: 0; }
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats-strip { margin-right: 0; margin-left: 0; }
+  .chart-panel { height: 260px; min-width: 0; padding: 12px; }
+  .admin-overview-grid, .citizen-welcome, .landing-actions { min-width: 0; }
+  .section-heading { flex-wrap: wrap; }
+  .overflow-x-auto { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; -webkit-overflow-scrolling: touch; }
+  .tbl { font-size: .78rem; }
+  .tbl th, .tbl td { padding: 10px; }
+  .report-form-actions > button { min-width: 112px; }
+  .location-map-card .leaflet-container { height: min(58vh, 320px); min-height: 230px; }
+  .install-option { min-height: 38px; font-size: .71rem; }
+  .tour-card { padding: 15px; }
+}
+@media (max-width: 380px) {
+  .mobile-role { display: none; }
+  .mobile-bar { gap: 8px; }
+  .mobile-bottom-nav a { font-size: .58rem; }
+  .report-stepper small { font-size: .61rem; }
+  .tour-card-top { align-items: flex-start; }
+  .tour-skip { font-size: .66rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-spotlight { transition: none; }
+  .tour-card { animation: none; }
 }

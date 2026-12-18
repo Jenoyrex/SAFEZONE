@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
@@ -27,6 +27,11 @@ export default function ReportForm() {
   const [err, setErr] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  useEffect(() => {
+    const onTourStep = (event: Event) => { const targetStep = (event as CustomEvent<number>).detail; if (Number.isInteger(targetStep) && targetStep >= 0 && targetStep <= 2) setStep(targetStep); };
+    window.addEventListener('safezone-tour-report-step', onTourStep);
+    return () => window.removeEventListener('safezone-tour-report-step', onTourStep);
+  }, []);
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
 
   function validate(fields: Array<keyof typeof f>) {

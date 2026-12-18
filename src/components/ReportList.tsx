@@ -14,7 +14,7 @@ export default function ReportList({ userId, compact = false }: { userId: string
   const shown = compact ? f.slice(0, 3) : f;
   return (
     <div>
-      {!compact && <div className="mb-4 grid gap-2 md:grid-cols-4">
+      {!compact && <div className="mb-4 grid gap-2 md:grid-cols-4" data-tour="complaint-status-filter">
         <input aria-label="Search" placeholder="Search ID, title, location" className="inp" value={q} onChange={(e) => setQ(e.target.value)} />
         <select aria-label="Category" className="inp" value={cat} onChange={(e) => setCat(e.target.value)}><option value="">All categories</option>{CATEGORIES.map((s) => <option key={s}>{s}</option>)}</select>
         <select aria-label="Status" className="inp" value={st} onChange={(e) => setSt(e.target.value)}><option value="">All statuses</option>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
