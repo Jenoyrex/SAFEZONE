@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 520" role="img" aria-labelledby="title desc">
+  <title id="title">SafeZone Comic Lab smart city</title>
+  <desc id="desc">A dramatic comic-book smart city canyon framed by glowing orange and yellow energy trails.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#111b2c"/><stop offset="1" stop-color="#07111f"/></linearGradient>
+    <linearGradient id="street" x2="0" y2="1"><stop stop-color="#132237"/><stop offset="1" stop-color="#050a12"/></linearGradient>
+    <linearGradient id="fire" x2="0" y2="1"><stop stop-color="#fff079"/><stop offset=".26" stop-color="#ffb42d"/><stop offset=".66" stop-color="#ff6035"/><stop offset="1" stop-color="#b82042"/></linearGradient>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#66e7f2" opacity=".28"/></pattern>
+    <pattern id="windows" width="24" height="28" patternUnits="userSpaceOnUse"><rect x="5" y="5" width="5" height="11" fill="#29d7e8" opacity=".62"/><rect x="15" y="5" width="4" height="11" fill="#ffcf53" opacity=".56"/></pattern>
+    <filter id="glow" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1280" height="520" fill="url(#sky)"/>
+  <path d="M0 0h1280v300L640 382 0 300z" fill="url(#dots)" opacity=".7"/>
+  <g fill="#0b1728" stroke="#21d9eb" stroke-width="2">
+    <path d="M0 90h104v270H0zM108 145h84v205h-84zM196 65h125v300H196zM328 176h95v215h-95z"/>
+    <path d="M1280 72h-111v280h111zM1162 130h-92v242h92zM1064 55H930v315h134zM924 165h-91v231h91z"/>
+  </g>
+  <g fill="url(#windows)" opacity=".9">
+    <path d="M0 90h104v270H0zM108 145h84v205h-84zM196 65h125v300H196zM328 176h95v215h-95z"/>
+    <path d="M1280 72h-111v280h111zM1162 130h-92v242h92zM1064 55H930v315h134zM924 165h-91v231h91z"/>
+  </g>
+  <path d="M430 520 566 306h148l136 214z" fill="url(#street)" stroke="#ffb42d" stroke-width="3"/>
+  <path d="m617 520 16-177h14l16 177" fill="none" stroke="#29d7e8" stroke-width="3" opacity=".8"/>
+  <path d="M0 388 1280 344M0 430 1280 382M0 478 1280 418" stroke="#24d9e8" stroke-width="2" opacity=".55"/>
+  <g fill="none" stroke-linejoin="round" filter="url(#glow)">
+    <path d="M-30 318 130 280l100 22 96-67 113 26 86-120 91 55 91-137 85 100 118-20 94 106 142-42 156 31" stroke="url(#fire)" stroke-width="22"/>
+    <path d="M-40 180 104 214l95-77 90 30 110-126 72 159 114-46 65 119 112-117 79 41 105-164 102 180 125-50 135 28" stroke="url(#fire)" stroke-width="14"/>
+    <path d="M-20 430 147 382l110 49 88-71 121 60 120-96 80 68 112-85 122 58 91-66 129 53 183-48" stroke="#ffbd3c" stroke-width="10"/>
+  </g>
+  <g fill="none" stroke="#fff2a8" stroke-width="3" opacity=".95">
+    <path d="m0 310 160-37 92 24 74-54 116 24 85-118 91 51 91-130 86 97 112-17 93 99 140-36"/>
+    <path d="m0 169 112 27 91-74 87 25 107-111 67 141 110-41 59 102 104-103 77 31 103-138 99 151 114-42"/>
+  </g>
+  <path d="M0 0h1280v520H0z" fill="none" stroke="#f5c242" stroke-width="8"/>
+</svg>
